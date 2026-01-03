@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Management Dashboard</h1>
+
+    <div class="navbar">
+    <a href="{{ url_for('customer_list') }}">Home</a>
+    
+    <div class="dropdown">
+        <button class="dropbtn">Menu ▼</button>
+        <div class="dropdown-content">
+            <a href="{{ url_for('add_customer') }}">Add Customer</a>
+            
+            {% if session['role'] in ['admin', 'manager'] %}
+                <a href="{{ url_for('manager_dashboard') }}">Manager Stats</a>
+            {% endif %}
+
+            {% if session['role'] == 'admin' %}
+                <a href="{{ url_for('user_dashboard') }}">Manage Users</a>
+                <a href="{{ url_for('add_user') }}">Add New User</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{{ url_for('logout') }}" style="float: right; background-color: #e74c3c;">Logout</a>
+</div>
+
+    <a href="{{ url_for('add_user') }}">
+    <button>+ Add New User</button>
+    </a>
+    <hr>
+    
+    <a href="{{ url_for('customer_list') }}">Back to Customer List</a> | 
+    <a href="{{ url_for('logout') }}">Log Out</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user['username'] }}</td>
+                <td>{{ user['role'] }}</td>
+                
+                <td>
+                    {% if user['active'] == 1 %}
+                        <span class="status-active">Active</span>
+                    {% else %}
+                        <span class="status-inactive">Inactive</span>
+                    {% endif %}
+                </td>
+                
+                <td>
+                    <a href="{{ url_for('toggle_active', user_id=user['id']) }}">
+                        {% if user['active'] == 1 %} Deactivate {% else %} Activate {% endif %}
+                    </a>
+
+                    {% if session['role'] == 'admin' %}
+                        | <a href="{{ url_for('delete_user', user_id=user['id']) }}" class="delete-btn" onclick="return confirm('Delete this user?');">Delete</a>
+                        {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

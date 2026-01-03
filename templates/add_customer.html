@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add New Customer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="navbar">
+        <a href="{{ url_for('customer_list') }}">Home</a>
+        <div class="dropdown">
+            <button class="dropbtn">Menu ▼</button>
+            <div class="dropdown-content">
+                <a href="{{ url_for('add_customer') }}">Add Customer</a>
+                {% if session['role'] in ['admin', 'manager'] %}
+                    <a href="{{ url_for('manager_dashboard') }}">Manager Stats</a>
+                {% endif %}
+                {% if session['role'] == 'admin' %}
+                    <a href="{{ url_for('user_dashboard') }}">Manage Users</a>
+                    <a href="{{ url_for('add_user') }}">Add New User</a>
+                {% endif %}
+            </div>
+        </div>
+        <a href="{{ url_for('logout') }}" style="float: right; background-color: #e74c3c;">Logout</a>
+    </div>
+
+    <div style="display: flex; justify-content: center; margin-top: 40px;">
+        <form method="POST">
+            <h1 style="text-align: center;">Add Customer</h1>
+
+            <label>Name</label>
+            <input type="text" name="name" required placeholder="John">
+
+            <label>Surname</label>
+            <input type="text" name="surname" required placeholder="Doe">
+
+            <label>Email</label>
+            <input type="text" name="email" placeholder="john@example.com">
+
+            <label>Phone</label>
+            <input type="text" name="phone" placeholder="+1 555-0199">
+
+            <label>Notes</label>
+            <input type="text" name="notes" placeholder="Any preferences...">
+
+            <button type="submit" style="width: 100%; margin-top: 15px;">Save Customer</button>
+        </form>
+    </div>
+
+</body>
+</html>

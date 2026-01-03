@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manager Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="navbar">
+    <a href="{{ url_for('customer_list') }}">Home</a>
+    
+    <div class="dropdown">
+        <button class="dropbtn">Menu ▼</button>
+        <div class="dropdown-content">
+            <a href="{{ url_for('add_customer') }}">Add Customer</a>
+            
+            {% if session['role'] in ['admin', 'manager'] %}
+                <a href="{{ url_for('manager_dashboard') }}">Manager Stats</a>
+            {% endif %}
+
+            {% if session['role'] == 'admin' %}
+                <a href="{{ url_for('user_dashboard') }}">Manage Users</a>
+                <a href="{{ url_for('add_user') }}">Add New User</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{{ url_for('logout') }}" style="float: right; background-color: #e74c3c;">Logout</a>
+</div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>Employee Performance Dashboard</h1>
+        <div>
+            <a href="{{ url_for('customer_list') }}" class="btn">Back to Customers</a>
+            <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 30%;">Employee Name</th>
+                <th style="width: 20%;">Role</th>
+                <th style="width: 15%;">Status</th>
+                <th style="width: 35%;">Performance (Customers Added)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in stats %}
+            <tr>
+                <td><strong>{{ row.username }}</strong></td>
+                <td>{{ row.role|capitalize }}</td>
+                <td>
+                    {% if row.active == 1 %}
+                        <span class="badge-active">Active</span>
+                    {% else %}
+                        <span class="badge-inactive">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div style="background: #e0e0e0; border-radius: 4px; height: 20px; width: 100%; position: relative;">
+                        <div style="background: #3498db; height: 100%; border-radius: 4px; width: {{ row.customer_count * 10 }}%; max-width: 100%;"></div>
+                        <span style="position: absolute; left: 10px; top: 2px; font-size: 12px; font-weight: bold; color: #333;">
+                            {{ row.customer_count }} added
+                        </span>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>

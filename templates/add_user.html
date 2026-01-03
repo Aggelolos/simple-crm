@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add New User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="navbar">
+        <a href="{{ url_for('customer_list') }}">Home</a>
+        <div class="dropdown">
+            <button class="dropbtn">Menu ▼</button>
+            <div class="dropdown-content">
+                <a href="{{ url_for('add_customer') }}">Add Customer</a>
+                {% if session['role'] in ['admin', 'manager'] %}
+                    <a href="{{ url_for('manager_dashboard') }}">Manager Stats</a>
+                {% endif %}
+                {% if session['role'] == 'admin' %}
+                    <a href="{{ url_for('user_dashboard') }}">Manage Users</a>
+                    <a href="{{ url_for('add_user') }}">Add New User</a>
+                {% endif %}
+            </div>
+        </div>
+        <a href="{{ url_for('logout') }}" style="float: right; background-color: #e74c3c;">Logout</a>
+    </div>
+
+    <div style="display: flex; justify-content: center; margin-top: 40px;">
+        <form method="POST">
+            <h1 style="text-align: center;">Create Employee</h1>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash-msg">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <label>Username</label>
+            <input type="text" name="username" required>
+
+            <label>Password</label>
+            <input type="password" name="password" required>
+
+            <label>Role</label>
+            <select name="role">
+                <option value="member">Member (Regular Staff)</option>
+                <option value="manager">Manager</option>
+                <option value="admin">Admin</option>
+            </select>
+
+            <button type="submit" style="width: 100%; margin-top: 15px;">Create User</button>
+        </form>
+    </div>
+
+</body>
+</html>
