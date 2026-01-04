@@ -3,6 +3,11 @@
 <head>
     <title>Add New Customer</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .error { border-color: red !important; background-color: #fff6f6; }
+        .error-msg { color: #d93025; font-size: 0.85em; margin-bottom: 15px; display: none; margin-top: -5px; }
+        input { margin-bottom: 10px; }
+    </style>
 </head>
 <body>
 
@@ -25,27 +30,156 @@
     </div>
 
     <div style="display: flex; justify-content: center; margin-top: 40px;">
-        <form method="POST">
+        <form id="addCustomerForm">
             <h1 style="text-align: center;">Add Customer</h1>
 
-            <label>Name</label>
-            <input type="text" name="name" required placeholder="John">
+            <div id="statusMessage" style="display:none; text-align:center; margin-bottom:10px; padding:10px; border-radius:5px;"></div>
 
-            <label>Surname</label>
-            <input type="text" name="surname" required placeholder="Doe">
+            <label>Name *</label>
+            <input type="text" id="name" name="name" placeholder="John">
+            <div id="nameError" class="error-msg">Name is required and cannot contain numbers.</div>
 
-            <label>Email</label>
-            <input type="text" name="email" placeholder="john@example.com">
+            <label>Surname *</label>
+            <input type="text" id="surname" name="surname" placeholder="Doe">
+            <div id="surnameError" class="error-msg">Surname is required and cannot contain numbers.</div>
 
-            <label>Phone</label>
-            <input type="text" name="phone" placeholder="+1 555-0199">
+            <label>Email *</label>
+            <input type="text" id="email" name="email" placeholder="john@example.com">
+            <div id="emailError" class="error-msg">Valid email is required (e.g., user@mail.com).</div>
+
+            <label>Phone *</label>
+            <input type="text" id="phone" name="phone" placeholder="0123456789">
+            <div id="phoneError" class="error-msg">Phone is required and must only contain digits/symbols.</div>
 
             <label>Notes</label>
-            <input type="text" name="notes" placeholder="Any preferences...">
+            <input type="text" id="notes" name="notes" placeholder="Any preferences...">
 
-            <button type="submit" style="width: 100%; margin-top: 15px;">Save Customer</button>
+            <button type="submit" id="saveBtn" style="width: 100%; margin-top: 15px;">Save Customer</button>
         </form>
     </div>
+
+    <script>
+        // --- VALIDATION HELPER ---
+        function validateForm() {
+            let isValid = true;
+
+            // 1. Get Elements
+            const name = document.getElementById('name');
+            const surname = document.getElementById('surname');
+            const email = document.getElementById('email');
+            const phone = document.getElementById('phone');
+
+            // Helper to show error
+            function showError(element, errorId, message) {
+                element.classList.add('error');
+                const errDiv = document.getElementById(errorId);
+                errDiv.innerText = message;
+                errDiv.style.display = 'block';
+                isValid = false;
+            }
+
+            // Reset previous errors
+            [name, surname, email, phone].forEach(el => {
+                el.classList.remove('error');
+                document.getElementById(el.id + 'Error').style.display = 'none';
+            });
+
+            // 2. Validate Name (Required + No Numbers)
+            // Regex checks if the string contains any digit (0-9)
+            const hasNumber = /\d/;
+            
+            if (name.value.trim() === "") {
+                showError(name, 'nameError', "Name is required.");
+            } else if (hasNumber.test(name.value)) {
+                showError(name, 'nameError', "Name cannot contain numbers.");
+            }
+
+            // 3. Validate Surname (Required + No Numbers)
+            if (surname.value.trim() === "") {
+                showError(surname, 'surnameError', "Surname is required.");
+            } else if (hasNumber.test(surname.value)) {
+                showError(surname, 'surnameError', "Surname cannot contain numbers.");
+            }
+
+            // 4. Validate Email (Required + Format)
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (email.value.trim() === "") {
+                showError(email, 'emailError', "Email is required.");
+            } else if (!emailPattern.test(email.value)) {
+                showError(email, 'emailError', "Please enter a valid email address.");
+            }
+
+            // 5. Validate Phone (Required + Format)
+            // Allowed: Digits, spaces, +, -
+            const phonePattern = /^[0-9\+\-\s]*$/;
+            
+            if (phone.value.trim() === "") {
+                showError(phone, 'phoneError', "Phone number is required.");
+            } else if (!phonePattern.test(phone.value)) {
+                showError(phone, 'phoneError', "Phone contains invalid characters (letters are not allowed).");
+            }
+
+            return isValid;
+        }
+
+        // --- SUBMISSION HANDLER ---
+        document.getElementById('addCustomerForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // Stop reload
+
+            if (!validateForm()) {
+                return; // Stop if validation failed
+            }
+
+            const formData = {
+                name: document.getElementById('name').value,
+                surname: document.getElementById('surname').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                notes: document.getElementById('notes').value
+            };
+
+            const btn = document.getElementById('saveBtn');
+            const msgBox = document.getElementById('statusMessage');
+            
+            btn.disabled = true;
+            btn.innerText = "Saving...";
+            msgBox.style.display = 'none';
+
+            fetch('/add_customer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    msgBox.style.display = 'block';
+                    msgBox.style.backgroundColor = '#d4edda';
+                    msgBox.style.color = '#155724';
+                    msgBox.innerText = data.message;
+                    
+                    document.getElementById('addCustomerForm').reset();
+                    
+                    setTimeout(() => {
+                        window.location.href = "{{ url_for('customer_list') }}";
+                    }, 1000);
+                } else {
+                    msgBox.style.display = 'block';
+                    msgBox.style.backgroundColor = '#f8d7da';
+                    msgBox.style.color = '#721c24';
+                    msgBox.innerText = "Error: " + data.message;
+                    btn.disabled = false;
+                    btn.innerText = "Save Customer";
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                btn.disabled = false;
+                btn.innerText = "Save Customer";
+            });
+        });
+    </script>
 
 </body>
 </html>

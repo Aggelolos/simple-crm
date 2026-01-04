@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
 import sqlite3
 import hashlib
 from functools import wraps
@@ -120,18 +120,45 @@ def add_customer():
     if request.method == 'POST':
         db = get_db_connection()
         try:
-            # We grab userid to know WHO added it
-            current_user = session['userid'] 
+            current_user = session['userid']
             
-            db.execute("""
-                INSERT INTO customers (name, surname, email, phone, notes, created_by) 
-                VALUES (?, ?, ?, ?, ?, ?)""",
-                (request.form['name'], request.form['surname'], request.form['email'], 
-                 request.form['phone'], request.form['notes'], current_user))
-            db.commit()
+            
+            if request.is_json:
+                data = request.get_json() # Get data from JS
+                name = data.get('name')
+                surname = data.get('surname')
+                email = data.get('email')
+                phone = data.get('phone')
+                notes = data.get('notes')
+                
+                db.execute("""
+                    INSERT INTO customers (name, surname, email, phone, notes, created_by) 
+                    VALUES (?, ?, ?, ?, ?, ?)""",
+                    (name, surname, email, phone, notes, current_user))
+                db.commit()
+                
+                
+                return jsonify({'success': True, 'message': 'Customer added successfully!'})
+
+           
+            else:
+                db.execute("""
+                    INSERT INTO customers (name, surname, email, phone, notes, created_by) 
+                    VALUES (?, ?, ?, ?, ?, ?)""",
+                    (request.form['name'], request.form['surname'], request.form['email'], 
+                     request.form['phone'], request.form['notes'], current_user))
+                db.commit()
+                flash("Customer added!")
+                return redirect(url_for('customer_list'))
+
+        except Exception as e:
+            if request.is_json:
+                return jsonify({'success': False, 'message': str(e)})
+            flash(f"Error: {e}")
             return redirect(url_for('customer_list'))
         finally:
             db.close()
+
     return render_template('add_customer.html')
 
 #DELETE THE CUSTOMER

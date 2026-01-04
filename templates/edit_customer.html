@@ -3,30 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <title>Edit Customer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Edit Customer</h1>
-    
-    <form method="POST">
-        <label>Name:</label><br>
-        <input type="text" name="name" value="{{ customer['name'] }}" required><br><br>
-        
-        <label>Surname:</label><br>
-        <input type="text" name="surname" value="{{ customer['surname'] }}" required><br><br>
-        
-        <label>Email:</label><br>
-        <input type="email" name="email" value="{{ customer['email'] }}"><br><br>
-        
-        <label>Phone:</label><br>
-        <input type="text" name="phone" value="{{ customer['phone'] }}"><br><br>
-        
-        <label>Notes:</label><br>
-        <textarea name="notes">{{ customer['notes'] }}</textarea><br><br>
-        
-        <input type="submit" value="Update Customer">
-    </form>
-    
-    <br>
-    <a href="{{ url_for('customer_list') }}">Cancel</a>
+
+    <div class="navbar">
+        <a href="{{ url_for('customer_list') }}">Home</a>
+        <div class="dropdown">
+            <button class="dropbtn">Menu ▼</button>
+            <div class="dropdown-content">
+                <a href="{{ url_for('add_customer') }}">Add Customer</a>
+                {% if session['role'] in ['admin', 'manager'] %}
+                    <a href="{{ url_for('manager_dashboard') }}">Manager Stats</a>
+                {% endif %}
+                {% if session['role'] == 'admin' %}
+                    <a href="{{ url_for('user_dashboard') }}">Manage Users</a>
+                    <a href="{{ url_for('add_user') }}">Add New User</a>
+                {% endif %}
+            </div>
+        </div>
+        <a href="{{ url_for('logout') }}" style="float: right; background-color: #e74c3c;">Logout</a>
+    </div>
+
+    <div style="display: flex; justify-content: center; margin-top: 40px;">
+        <form method="POST">
+            <h1 style="text-align: center;">Edit Customer</h1>
+
+            <label>Name</label>
+            <input type="text" name="name" value="{{ customer['name'] }}" required>
+
+            <label>Surname</label>
+            <input type="text" name="surname" value="{{ customer['surname'] }}" required>
+
+            <label>Email</label>
+            <input type="text" name="email" value="{{ customer['email'] }}">
+
+            <label>Phone</label>
+            <input type="text" name="phone" value="{{ customer['phone'] }}">
+
+            <label>Notes</label>
+            <input type="text" name="notes" value="{{ customer['notes'] }}">
+
+            <button type="submit" style="width: 100%; margin-top: 15px;">Update Customer</button>
+            
+            <div style="text-align: center; margin-top: 15px;">
+                <a href="{{ url_for('customer_list') }}" style="font-size: 0.9em; font-weight: normal; color: #7f8c8d;">Cancel</a>
+            </div>
+        </form>
+    </div>
+
 </body>
 </html>
